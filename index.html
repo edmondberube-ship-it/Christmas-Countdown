@@ -60,7 +60,20 @@ button,.btn{display:inline-block;text-decoration:none;line-height:28px;font:700 
 button[hidden]{display:none}button:focus,.btn:focus{outline:4px solid #175c43;outline-offset:3px}
 @media(min-width:1500px){button,.btn{font-size:24px;padding:14px 28px;border-radius:32px}}
 </style>
-<nav id="nav"><button id="full">Plein écran</button><a id="pick" class="btn">Choisir la musique</a><button id="code">Code QR</button><p id="legal">Projet personnel gratuit, sans affiliation avec Spotify ni les artistes. La musique joue sur votre téléphone.</p></nav>
+<style>
+#pn{position:fixed;z-index:2;top:3vh;left:2vw;width:19vw;margin:0;padding:0 0 8px;border:0;border-radius:14px;background:#fff8ee;color:#7d0c22;overflow:hidden;font:700 15px/1.25 Nunito,Arial,sans-serif;min-height:0}
+#pn svg,#pnm svg{display:block;width:100%;height:auto}#pnl{display:block;padding:8px 10px 0}
+@media(min-width:1500px){#pn{font-size:21px;border-radius:14px;padding:0 0 10px}}
+@media(max-width:700px),(orientation:portrait){#pn{display:none}}
+#pnb{position:fixed;z-index:5;top:0;left:0;right:0;bottom:0;background:#0f4a3a;color:#fff8ee;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vh 16px;text-align:center}
+#pnb[hidden]{display:none}#pnb button:focus{outline-color:#ffd257}#pnm{width:100%;max-width:150vh}
+#pnb h2{margin:0 0 1vh;font:400 30px/1.1 "Lilita One",Arial Black,sans-serif}#pnc{margin:0 0 1vh;font-size:20px}
+#pnn{list-style:none;margin:1.5vh 0;padding:0;font-size:17px}#pnn li{display:inline-block;margin:3px 14px}#pnn b{color:#ffd257}
+@media(min-width:1000px){#pnb h2{font-size:3vw}#pnc{font-size:1.7vw}#pnn{font-size:1.4vw}}
+</style>
+<button id="pn" aria-label="Ouvrir le suivi du père Noël"></button>
+<section id="pnb" aria-label="Suivi du père Noël" hidden><h2 id="pnt"></h2><p id="pnc"></p><div id="pnm"></div><ul id="pnn"></ul><button id="pnx">Retour au compte à rebours</button></section>
+<nav id="nav"><button id="full">Plein écran</button><button id="pnbtn">Père Noël</button><a id="pick" class="btn">Choisir la musique</a><button id="code">Code QR</button><p id="legal">Projet personnel gratuit, sans affiliation avec Spotify ni les artistes. La musique joue sur votre téléphone.</p></nav>
 <script src="lib/qrcode.js"></script><script src="lib/paho-mqtt-min.js"></script><script src="lib/liaison.js?v=3"></script>
 <script>
 (function(){
@@ -149,4 +162,5 @@ function draw(t){
 function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;if(still)draw(0)}
 window.addEventListener('resize',size);size();if(!still)requestAnimationFrame(draw);
 })();
-</script></body></html>
+</script><script src="lib/pere-noel.js?v=1"></script>
+</body></html>
