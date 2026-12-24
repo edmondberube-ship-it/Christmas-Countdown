@@ -42,6 +42,7 @@ function rank(l,q){var w=words(q);l.forEach(function(x){var a=(x['artist-credit'
   x.pts=w.filter(function(y){return h.indexOf(y)>=0}).length*3-h.filter(function(y){return w.indexOf(y)<0}).length+Math.min(4,Math.log(1+(x.releases||[]).length)*1.5)+(ar.length&&ar.every(function(y){return w.indexOf(y)>=0})?3:0)
   -(/cover|karaoke|parod|tribute|emulation|made famous|in the style/i.test(x.title+' '+a+' '+(x.disambiguation||''))?8:0)-(x.video?2:0)});
  return l.sort(function(a,b){return b.pts-a.pts})}
+function search(q,n){return fetch('https://musicbrainz.org/ws/2/recording?dismax=true&limit=100&fmt=json&query='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(e){if(n<2)throw e;return new Promise(function(k){setTimeout(k,1800)}).then(function(){return search(q,n-1)})})}
 function state(t){$('state').textContent=t}
 function show(m){$('now').hidden=!m;if(m){$('nt').textContent=m.t;$('na').textContent=[m.a,m.l].filter(Boolean).join(' · ')}}
 function send(m){if(!link)return;clearTimeout(wait);pending=m;
@@ -57,7 +58,7 @@ else state('Scannez le code QR affiché sur la télé pour vous connecter.');
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&link){link.reopen();setTimeout(function(){send(pending||{k:'hi'})},1500)}});
 $('clear').onclick=function(){show(null);send({k:'clear'})};
 $('f').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();if(!q)return;$('res').textContent='Recherche…';
- fetch('https://musicbrainz.org/ws/2/recording?dismax=true&limit=100&fmt=json&query='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+ search(q,4).then(function(d){
   var seen={},n=0;$('res').textContent='';
   rank(d.recordings||[],q).forEach(function(x){var a=(x['artist-credit']||[]).map(function(c){return c.name+(c.joinphrase||'')}).join(''),k=(x.title+a).toLowerCase();if(seen[k]||n>5)return;seen[k]=1;n++;
    var rel=x.releases||[],o=rel.filter(function(z){var g=z['release-group']||{};return g['primary-type']==='Album'&&!g['secondary-types']})[0]||rel.filter(function(z){return/^(Single|EP)$/.test((z['release-group']||{})['primary-type'])})[0];
