@@ -68,7 +68,7 @@ button[hidden]{display:none}button:focus,.btn:focus{outline:4px solid #175c43;ou
 #pnb{position:fixed;z-index:5;top:0;left:0;right:0;bottom:0;background:#0f4a3a;color:#fff8ee;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vh 16px;text-align:center}
 #pnb[hidden]{display:none}#pnb button:focus{outline-color:#ffd257}#pnm{width:100%;max-width:150vh}
 #pnb h2{margin:0 0 1vh;font:400 30px/1.1 "Lilita One",Arial Black,sans-serif}#pnc{margin:0 0 1vh;font-size:20px}
-#pnn{list-style:none;margin:1.5vh 0;padding:0;font-size:17px}#pnn li{display:inline-block;margin:3px 14px}#pnn b{color:#ffd257}
+#pnn{list-style:none;margin:1.5vh 0;padding:0;font-size:17px}#pnn li{display:inline-block;margin:3px 14px}#pnn b{color:#ffd257}#pnn .q{display:block}
 @media(min-width:1000px){#pnb h2{font-size:3vw}#pnc{font-size:1.7vw}#pnn{font-size:1.4vw}}
 </style>
 <button id="pn" aria-label="Ouvrir le suivi du père Noël"></button>
@@ -162,5 +162,5 @@ function draw(t){
 function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;if(still)draw(0)}
 window.addEventListener('resize',size);size();if(!still)requestAnimationFrame(draw);
 })();
-</script><script src="lib/pere-noel.js?v=2"></script>
+</script><script src="lib/pere-noel.js?v=3"></script>
 </body></html>
