@@ -13,7 +13,7 @@ Scan the QR code on the TV. Pick a song on the phone: Spotify opens it there, an
 
 ## Santa tracker
 
-A sleigh follows a made-up route that reaches each city around its own midnight. It is an original tracker, not connected to Google or NORAD.
+A sleigh follows a made-up route that reaches each city during its Christmas night. It is an original tracker, not connected to Google or NORAD.
 
 ## Legal
 
