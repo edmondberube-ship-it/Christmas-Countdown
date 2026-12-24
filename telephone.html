@@ -13,7 +13,7 @@ h1,h2{font:400 34px/1.05 "Lilita One",Arial Black,sans-serif;margin:0 0 8px}h2{f
 p{margin:0 0 12px}
 #now{background:#7d0c22;border-radius:18px;padding:14px 18px;margin:16px 0}#now b{display:block;font-size:20px}
 form{display:flex;gap:8px}input{flex:1;min-width:0;font:700 17px Nunito,Arial,sans-serif;padding:12px 14px;border:0;border-radius:14px;background:#fff8ee;color:#3d0915}
-button{font:700 16px Nunito,Arial,sans-serif;min-height:48px;padding:10px 18px;border:0;border-radius:14px;background:#175c43;color:#fff}
+button,.btn{display:inline-block;text-decoration:none;font:700 16px Nunito,Arial,sans-serif;min-height:48px;padding:10px 18px;border:0;border-radius:14px;background:#175c43;color:#fff}
 .s{display:block;background:#fff8ee;color:#7d0c22;text-decoration:none;border-radius:16px;padding:12px 16px;margin:0 0 8px}
 .s b{display:block;font-size:18px}.s span{font-size:15px;color:#5b1020}
 :focus-visible{outline:4px solid #ffd257;outline-offset:2px}small{font-size:14px}
@@ -21,17 +21,16 @@ button{font:700 16px Nunito,Arial,sans-serif;min-height:48px;padding:10px 18px;b
 <h1>Choisissez la musique</h1>
 <p id="state" aria-live="polite">Connexion à la télé…</p>
 <p>Touchez une chanson. Elle s’affiche sur la télé et s’ouvre dans Spotify sur ce téléphone.</p>
-<div id="now" hidden><small>Sur la télé</small><b id="nt"></b><span id="na"></span><p style="margin:10px 0 0"><button id="clear">Retirer de la télé</button></p></div>
+<div id="now" hidden><small id="ns">Envoi à la télé…</small><b id="nt"></b><span id="na"></span><p style="margin:10px 0 0"><a id="open" class="btn" target="_blank" rel="noopener">Ouvrir dans Spotify</a> <button id="clear">Retirer de la télé</button></p></div>
 <h2>Votre chanson</h2>
 <form id="f"><input id="q" type="search" aria-label="Titre et artiste" placeholder="Titre et artiste" autocomplete="off"><button>Chercher</button></form>
 <div id="res" style="margin-top:10px" aria-live="polite"></div>
 <h2>Succès en anglais</h2><div id="en"></div>
 <h2>En français</h2><div id="fr"></div>
 <h2>Listes Spotify</h2>
-<a class="s" target="_blank" rel="noopener" href="https://open.spotify.com/playlist/7l4sdtYsHVypensTVz8rb3"><b>Popular Christmas Songs</b><span>Succès en anglais</span></a>
-<a class="s" target="_blank" rel="noopener" href="https://open.spotify.com/playlist/1gY0IT2vyrDubMQBVes2Gz"><b>Noël au Québec</b><span>Mix français-anglais</span></a>
+<div id="pl"></div>
 <p><small>Projet personnel gratuit, sans affiliation avec Spotify ni les artistes. La recherche utilise MusicBrainz. Votre choix passe, chiffré, par un relais public (EMQX ou HiveMQ).</small></p>
-<script src="lib/paho-mqtt-min.js"></script><script src="lib/liaison.js?v=2"></script>
+<script src="lib/paho-mqtt-min.js"></script><script src="lib/liaison.js?v=3"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},room=location.hash.slice(1),link=null,pending=null,wait;
@@ -44,18 +43,22 @@ function rank(l,q){var w=words(q);l.forEach(function(x){var a=(x['artist-credit'
  return l.sort(function(a,b){return b.pts-a.pts})}
 function search(q,n){return fetch('https://musicbrainz.org/ws/2/recording?dismax=true&limit=100&fmt=json&query='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(e){if(n<2)throw e;return new Promise(function(k){setTimeout(k,1800)}).then(function(){return search(q,n-1)})})}
 function state(t){$('state').textContent=t}
-function show(m){$('now').hidden=!m;if(m){$('nt').textContent=m.t;$('na').textContent=[m.a,m.l].filter(Boolean).join(' · ')}}
+function show(m,u){$('now').hidden=!m;if(m){$('open').href=u;$('ns').textContent='Envoi à la télé…';$('nt').textContent=m.t;$('na').textContent=[m.a,m.l].filter(Boolean).join(' · ')}}
 function send(m){if(!link)return;clearTimeout(wait);pending=m;
  wait=setTimeout(function(){state('La télé ne répond pas. Gardez le compte à rebours ouvert sur la télé.')},12000);
  var p=link.send(m);if(p)p.catch(function(){state('Envoi impossible. Vérifiez votre connexion Internet.')})}
 function row(s){var a=document.createElement('a'),b=document.createElement('b'),c=document.createElement('span');a.className='s';a.target='_blank';a.rel='noopener';
- a.href=s[3]?'https://open.spotify.com/track/'+s[3]:'https://open.spotify.com/search/'+encodeURIComponent(s[0]+' '+s[1]);
+ a.href=s[3]?'https://open.spotify.com/'+(s[4]?'playlist/':'track/')+s[3]:'https://open.spotify.com/search/'+encodeURIComponent(s[0]+' '+s[1]);
  b.textContent=s[0];c.textContent=[s[1],s[2]].filter(Boolean).join(' · ');a.appendChild(b);a.appendChild(c);
- a.onclick=function(){var m={k:'song',t:s[0],a:s[1],l:s[2]};show(m);send(m)};return a}
-EN.forEach(function(s){$('en').appendChild(row(s))});FR.forEach(function(s){$('fr').appendChild(row(s))});
-if(/^[a-z0-9]{20}$/.test(room)){link=Liaison(room,function(m){if(m.k==='ok'){pending=null;clearTimeout(wait);state('Connecté à la télé.')}});send({k:'hi'})}
+ a.onclick=function(e){var m={k:'song',t:s[0],a:s[1],l:s[2],p:s[4]?1:0};show(m,a.href);
+  // when the link to the TV is still opening, stay here so the song really goes out
+  if(link&&!link.online()){e.preventDefault();state('Connexion à la télé… Touchez ensuite « Ouvrir dans Spotify ».');window.scrollTo(0,0)}
+  send(m)};return a}
+var PL=[['Popular Christmas Songs','Succès en anglais','','7l4sdtYsHVypensTVz8rb3',1],['Noël au Québec','Mix français-anglais','','1gY0IT2vyrDubMQBVes2Gz',1]];
+EN.forEach(function(s){$('en').appendChild(row(s))});FR.forEach(function(s){$('fr').appendChild(row(s))});PL.forEach(function(s){$('pl').appendChild(row(s))});
+if(/^[a-z0-9]{20}$/.test(room)){link=Liaison(room,function(m){if(m.k==='ok'){pending=null;clearTimeout(wait);$('ns').textContent='Sur la télé';state('Connecté à la télé.')}});send({k:'hi'})}
 else state('Scannez le code QR affiché sur la télé pour vous connecter.');
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&link){link.reopen();setTimeout(function(){send(pending||{k:'hi'})},1500)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&link){link.reopen();send(pending||{k:'hi'})}});
 $('clear').onclick=function(){show(null);send({k:'clear'})};
 $('f').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();if(!q)return;$('res').textContent='Recherche…';
  search(q,4).then(function(d){
