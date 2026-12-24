@@ -45,7 +45,7 @@ h1{margin:0 0 1vh;font:400 34px/1.05 "Lilita One",Arial Black,sans-serif;font-si
 #qr svg{display:block;width:100%;height:auto;margin-bottom:6px}#qr:focus{outline:4px solid #175c43}
 @media(min-width:1500px){#qr{font-size:20px}}
 @media(max-width:1000px){#sp{font-size:16px}}
-@media(max-width:700px){#qr{display:none}}
+@media(max-width:700px){#qr,#code{display:none}}
 @media(min-width:701px){#pick{display:none}}
 </style>
 <a id="qr" target="_blank" rel="noopener"><span id="qrc"></span>Scannez pour choisir la musique</a>
@@ -61,7 +61,7 @@ button[hidden]{display:none}button:focus,.btn:focus{outline:4px solid #175c43;ou
 @media(min-width:1500px){button,.btn{font-size:24px;padding:14px 28px;border-radius:32px}}
 </style>
 <nav id="nav"><button id="full">Plein écran</button><a id="pick" class="btn">Choisir la musique</a><button id="code">Code QR</button><p id="legal">Projet personnel gratuit, sans affiliation avec Spotify ni les artistes. La musique joue sur votre téléphone.</p></nav>
-<script src="lib/qrcode.js"></script><script src="lib/liaison.js"></script>
+<script src="lib/qrcode.js"></script><script src="lib/paho-mqtt-min.js"></script><script src="lib/liaison.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -110,12 +110,11 @@ if(!/^[a-z0-9]{20}$/.test(room||'')){var al='abcdefghijklmnopqrstuvwxyz012345678
 var link=location.href.split('#')[0].replace(/[^\/]*$/,'')+'telephone.html#'+room,qrm=qrcode(0,'M');qrm.addData(link);qrm.make();
 $('qrc').innerHTML=qrm.createSvgTag({cellSize:4,margin:8,scalable:true});$('qr').href=link;$('pick').href=link;
 $('code').onclick=function(){$('qr').hidden=!$('qr').hidden};
-if(window.innerWidth<701)$('code').hidden=true;
 function song(m){$('sp').hidden=!m;if(!m)return;$('spt').textContent=String(m.t).slice(0,120);$('spa').textContent=[m.a,m.l].filter(Boolean).map(function(x){return String(x).slice(0,120)}).join(' · ')}
 try{var old=JSON.parse(store('noel-chanson')||'null');if(old&&old.t&&Date.now()-old.at<9e5)song(old)}catch(e){}
 var tv=Liaison(room,function(m){
  if(m.k==='hi'){$('qr').hidden=true;tv.send({k:'ok'})}
- if(m.k==='song'&&m.t){song(m);m.at=Date.now();store('noel-chanson',JSON.stringify(m));$('qr').hidden=true;tv.send({k:'ok'})}
+ if(m.k==='song'&&m.t){song(m);store('noel-chanson',JSON.stringify({t:m.t,a:m.a,l:m.l,at:Date.now()}));$('qr').hidden=true;tv.send({k:'ok'})}
  if(m.k==='clear'){song(null);store('noel-chanson','');tv.send({k:'ok'})}
 });
 // full screen and staying awake

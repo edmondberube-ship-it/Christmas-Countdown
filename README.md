@@ -17,7 +17,8 @@ Scan the QR code on the TV. Pick a song on the phone: Spotify opens it there, an
 - **Not affiliated** with, sponsored by or endorsed by Spotify or any artist. Names belong to their owners.
 - **Original artwork:** the village, tree and snow are drawn in code.
 - **No tracking:** there are no cookies, ads or analytics. The browser stores a random TV code and the last song. GitHub hosts the page and may log visits.
-- **Outside services:** the TV and phone exchange the chosen song through [ntfy.sh](https://ntfy.sh) under a random code, and song searches go to [MusicBrainz](https://musicbrainz.org). Both can see the visitor's IP address, like any website.
+- **Outside services:** the TV and phone exchange the chosen song, encrypted, through the public MQTT brokers of [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker) and [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/). Song searches go to [MusicBrainz](https://musicbrainz.org). They can see the visitor's IP address, like any website.
+- **Messaging** uses [Eclipse Paho](lib/paho-mqtt-min.js), under the Eclipse Public License and Eclipse Distribution License.
 - **QR codes** use [qrcode-generator](lib/qrcode.js) by Kazuhiko Arase (MIT). QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 - **Fonts:** Lilita One and Nunito, under the SIL Open Font License 1.1. The licences are in [`fonts/`](fonts).
 - **Code:** [MIT License](LICENSE), provided "as is", without warranty.
