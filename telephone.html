@@ -37,6 +37,11 @@ button{font:700 16px Nunito,Arial,sans-serif;min-height:48px;padding:10px 18px;b
 var $=function(i){return document.getElementById(i)},room=location.hash.slice(1),link=null,pending=null,wait;
 var EN=[['All I Want for Christmas Is You','Mariah Carey','Merry Christmas','0bYg9bo50gSsH3LtXe2SQn'],['Last Christmas','Wham!','LAST CHRISTMAS','2FRnf9qhLbvw8fu4IBXx78'],['Jingle Bell Rock','Bobby Helms','Merry Christmas, Baby!','6TkXViJUO3SA6FMcrNwlD9'],['Jingle Bells','Frank Sinatra','',''],['It’s Beginning to Look a Lot like Christmas','Michael Bublé','Christmas','0lLdorYw7lVrJydTINhWdI'],['Feliz Navidad','José Feliciano','Feliz Navidad','0oPdaY4dXtc3ZsaG17V972'],['Let It Snow! Let It Snow! Let It Snow!','Dean Martin','The Dean Martin Christmas Album','1dQPM6NTmRjDHFiXQpwEOi'],['It’s the Most Wonderful Time of the Year','Andy Williams','The Andy Williams Christmas Album','5hslUAKq9I9CG2bAulFkHN'],['Sleigh Ride','The Ronettes','A Christmas Gift For You From Phil Spector','5ASM6Qjiav2xPe7gRkQMsQ']];
 var FR=[['Vive le vent','Les Choristes de Noël','Les plus belles chansons de Noël, Vol. 1','2KjObmkBbXTRABQmsZH0E9'],['Petit Papa Noël','Tino Rossi','40 titres d’or','5FHMtswRpmTObVb9wnZWga']];
+function words(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').split(/[^a-z0-9]+/).filter(Boolean)}
+function rank(l,q){var w=words(q);l.forEach(function(x){var a=(x['artist-credit']||[]).map(function(c){return c.name}).join(' '),h=words(x.title+' '+a),ar=words(a);
+  x.pts=w.filter(function(y){return h.indexOf(y)>=0}).length*3-h.filter(function(y){return w.indexOf(y)<0}).length+Math.min(4,Math.log(1+(x.releases||[]).length)*1.5)+(ar.length&&ar.every(function(y){return w.indexOf(y)>=0})?3:0)
+  -(/cover|karaoke|parod|tribute|emulation|made famous|in the style/i.test(x.title+' '+a+' '+(x.disambiguation||''))?8:0)-(x.video?2:0)});
+ return l.sort(function(a,b){return b.pts-a.pts})}
 function state(t){$('state').textContent=t}
 function show(m){$('now').hidden=!m;if(m){$('nt').textContent=m.t;$('na').textContent=[m.a,m.l].filter(Boolean).join(' · ')}}
 function send(m){if(!link)return;clearTimeout(wait);pending=m;
@@ -52,10 +57,10 @@ else state('Scannez le code QR affiché sur la télé pour vous connecter.');
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&link){link.reopen();setTimeout(function(){send(pending||{k:'hi'})},1500)}});
 $('clear').onclick=function(){show(null);send({k:'clear'})};
 $('f').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();if(!q)return;$('res').textContent='Recherche…';
- fetch('https://musicbrainz.org/ws/2/recording?dismax=true&limit=25&fmt=json&query='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+ fetch('https://musicbrainz.org/ws/2/recording?dismax=true&limit=100&fmt=json&query='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
   var seen={},n=0;$('res').textContent='';
-  (d.recordings||[]).forEach(function(x){var a=(x['artist-credit']||[]).map(function(c){return c.name+(c.joinphrase||'')}).join(''),k=(x.title+a).toLowerCase();if(seen[k]||n>5)return;seen[k]=1;n++;
-   var rel=x.releases||[],o=rel.filter(function(z){var g=z['release-group']||{};return g['primary-type']==='Album'&&!g['secondary-types']})[0]||rel[0];
+  rank(d.recordings||[],q).forEach(function(x){var a=(x['artist-credit']||[]).map(function(c){return c.name+(c.joinphrase||'')}).join(''),k=(x.title+a).toLowerCase();if(seen[k]||n>5)return;seen[k]=1;n++;
+   var rel=x.releases||[],o=rel.filter(function(z){var g=z['release-group']||{};return g['primary-type']==='Album'&&!g['secondary-types']})[0]||rel.filter(function(z){return/^(Single|EP)$/.test((z['release-group']||{})['primary-type'])})[0];
    $('res').appendChild(row([x.title,a,o?o.title:'','']))});
   $('res').appendChild(row([q,'','','']));$('res').lastChild.querySelector('span').textContent='Afficher tel quel et chercher dans Spotify';
  }).catch(function(){$('res').textContent='';$('res').appendChild(row([q,'','','']));$('res').lastChild.querySelector('span').textContent='Recherche indisponible. Afficher tel quel.'})};
