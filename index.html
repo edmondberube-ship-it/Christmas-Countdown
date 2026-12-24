@@ -31,7 +31,7 @@ h1{margin:0 0 1vh;font:400 34px/1.05 "Lilita One",Arial Black,sans-serif;font-si
 .d{display:inline-block;width:.6em;text-align:center}
 #big{display:none;font:400 18vw/1 "Lilita One",Arial Black,sans-serif;text-shadow:0 .045em 0 #6b0a1d}
 .final #clock,.xmas #clock{display:none}.final #big,.xmas #big{display:block}
-.xmas #big{font-size:8vw}#love{display:none;margin:1.5vh 0 0;font:400 4vw/1.1 "Lilita One",Arial Black,sans-serif;color:#ffd257}.xmas #love{display:block}.xmas #note{display:none}#love span{display:block;margin-top:.35em;font-size:.6em;color:#fff8ee}#love svg{width:.95em;height:.87em;vertical-align:-.08em;fill:#fff8ee;animation:beat 1.4s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.18)}}
+.xmas #big{font-size:8vw}#from{margin:0 0 1vh;font:400 2.2vw/1.1 "Lilita One",Arial Black,sans-serif;color:#ffd257}.xmas #from{display:none}@media(max-width:1000px){#from{font-size:22px}}#love{display:none;margin:1.5vh 0 0;font:400 4vw/1.1 "Lilita One",Arial Black,sans-serif;color:#ffd257}.xmas #love{display:block}.xmas #note{display:none}#love span{display:block;margin-top:.35em;font-size:.6em;color:#fff8ee}#love svg{width:.95em;height:.87em;vertical-align:-.08em;fill:#fff8ee;animation:beat 1.4s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.18)}}
 #note{margin:1.5vh 0 0;font-size:1.7vw}
 @media(max-width:1000px){#note,.u small{font-size:16px}h1{font-size:32px}}
 @media(orientation:portrait){#clock{font-size:21vw}.u{margin:0 1.4vw}.has-days #clock{font-size:16vw}#big{font-size:44vw}.xmas #big{font-size:15vw}#love{font-size:9vw}}
@@ -49,7 +49,7 @@ h1{margin:0 0 1vh;font:400 34px/1.05 "Lilita One",Arial Black,sans-serif;font-si
 @media(min-width:701px){#pick{display:none}}
 </style>
 <a id="qr" target="_blank" rel="noopener"><span id="qrc"></span>Scannez pour choisir la musique</a>
-<main id="main"><h1 id="title">Noël commence dans</h1>
+<main id="main"><p id="from">De la part d’Edmond</p><h1 id="title">Noël commence dans</h1>
 <div id="clock" role="timer"></div><div id="big"></div><p id="love">Je vous aime <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1 11.500 1 7A5.800 5.800 0 0 1 12 4.500 5.800 5.800 0 0 1 23 7C23 11.500 19 15.500 12 21z"/></svg><span>De la part d’Edmond</span></p><p id="note"></p><div id="sp" aria-live="polite" hidden><small id="spk"></small><b id="spt"></b><span id="spa"></span></div></main>
 <style>
 nav{position:fixed;bottom:3vh;left:0;right:0;text-align:center;transition:opacity .5s;padding:0 12px}
