@@ -7,11 +7,17 @@ A full-screen Christmas countdown in Canadian French for a TV, computer or phone
 
 It counts down to midnight on December 25 using the device's own clock, then shows "Joyeux Noël!" with fireworks. One more window in the village lights up every hour.
 
+## Music from a phone
+
+Scan the QR code on the TV. Pick a song on the phone: Spotify opens it there, and the TV shows the title, artist and album.
+
 ## Legal
 
-- **No music is included or streamed here.** Two buttons link to public playlists on Spotify, where the music plays under Spotify's own terms.
+- **No music is included or streamed here.** The phone page links to songs and public playlists on Spotify, where the music plays under Spotify's own terms.
 - **Not affiliated** with, sponsored by or endorsed by Spotify or any artist. Names belong to their owners.
 - **Original artwork:** the village, tree and snow are drawn in code.
-- **No tracking:** the page has no cookies, ads, analytics or forms. GitHub hosts it and may log visits under its own privacy policy.
+- **No tracking:** there are no cookies, ads or analytics. The browser stores a random TV code and the last song. GitHub hosts the page and may log visits.
+- **Outside services:** the TV and phone exchange the chosen song through [ntfy.sh](https://ntfy.sh) under a random code, and song searches go to [MusicBrainz](https://musicbrainz.org). Both can see the visitor's IP address, like any website.
+- **QR codes** use [qrcode-generator](lib/qrcode.js) by Kazuhiko Arase (MIT). QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 - **Fonts:** Lilita One and Nunito, under the SIL Open Font License 1.1. The licences are in [`fonts/`](fonts).
 - **Code:** [MIT License](LICENSE), provided "as is", without warranty.

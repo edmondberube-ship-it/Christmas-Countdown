@@ -37,8 +37,20 @@ h1{margin:0 0 1vh;font:400 34px/1.05 "Lilita One",Arial Black,sans-serif;font-si
 @media(orientation:portrait){#clock{font-size:21vw}.u{margin:0 1.4vw}.has-days #clock{font-size:16vw}#big{font-size:44vw}.xmas #big{font-size:19vw}}
 @media(max-height:480px){h1{font-size:24px}#clock{font-size:11vw}}
 </style>
+<style>
+#sp{margin-top:2vh;max-width:92vw;padding:10px 26px;border-radius:20px;background:#fff8ee;color:#7d0c22;font-size:1.6vw;line-height:1.3}
+#sp[hidden],#qr[hidden]{display:none}#sp b,#sp span{display:block;max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sp b{font:400 1.6em/1.25 "Lilita One",Arial Black,sans-serif}
+#qr{position:fixed;z-index:2;top:3vh;right:2vw;width:13vw;min-width:150px;padding:10px;border-radius:14px;background:#fff;color:#5b1020;text-align:center;text-decoration:none;font-size:16px;line-height:1.25}
+#qr svg{display:block;width:100%;height:auto;margin-bottom:6px}#qr:focus{outline:4px solid #175c43}
+@media(min-width:1500px){#qr{font-size:20px}}
+@media(max-width:1000px){#sp{font-size:16px}}
+@media(max-width:700px){#qr{display:none}}
+@media(min-width:701px){#pick{display:none}}
+</style>
+<a id="qr" target="_blank" rel="noopener"><span id="qrc"></span>Scannez pour choisir la musique</a>
 <main id="main"><h1 id="title">Noël commence dans</h1>
-<div id="clock" role="timer"></div><div id="big"></div><p id="note"></p></main>
+<div id="clock" role="timer"></div><div id="big"></div><p id="note"></p><div id="sp" aria-live="polite" hidden><b id="spt"></b><span id="spa"></span></div></main>
 <style>
 nav{position:fixed;bottom:3vh;left:0;right:0;text-align:center;transition:opacity .5s;padding:0 12px}
 nav.idle{opacity:0}
@@ -48,7 +60,8 @@ button,.btn{display:inline-block;text-decoration:none;line-height:28px;font:700 
 button[hidden]{display:none}button:focus,.btn:focus{outline:4px solid #175c43;outline-offset:3px}
 @media(min-width:1500px){button,.btn{font-size:24px;padding:14px 28px;border-radius:32px}}
 </style>
-<nav id="nav"><button id="full">Plein écran</button><a id="list" class="btn" target="_blank" rel="noopener" href="https://open.spotify.com/playlist/7l4sdtYsHVypensTVz8rb3">Succès en anglais</a><a id="list2" class="btn" target="_blank" rel="noopener" href="https://open.spotify.com/playlist/1gY0IT2vyrDubMQBVes2Gz">Mix français-anglais</a><p id="legal">Projet personnel gratuit, sans affiliation avec Spotify ni les artistes. La musique joue sur Spotify.</p></nav>
+<nav id="nav"><button id="full">Plein écran</button><a id="pick" class="btn">Choisir la musique</a><button id="code">Code QR</button><p id="legal">Projet personnel gratuit, sans affiliation avec Spotify ni les artistes. La musique joue sur votre téléphone.</p></nav>
+<script src="lib/qrcode.js"></script><script src="lib/liaison.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -90,6 +103,21 @@ function tick(){
  $('note').textContent='Il est '+hr+' h '+pad(n.getMinutes())+(x?'':'. Une fenêtre de plus s’allume chaque heure.');
 }
 setInterval(tick,100);tick();
+// phone link: the QR code opens telephone.html with this TV's random code
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+var room=store('noel-code');
+if(!/^[a-z0-9]{20}$/.test(room||'')){var al='abcdefghijklmnopqrstuvwxyz0123456789',rb=new Uint8Array(20);(window.crypto||window.msCrypto).getRandomValues(rb);room=[].map.call(rb,function(x){return al.charAt(x%36)}).join('');store('noel-code',room)}
+var link=location.href.split('#')[0].replace(/[^\/]*$/,'')+'telephone.html#'+room,qrm=qrcode(0,'M');qrm.addData(link);qrm.make();
+$('qrc').innerHTML=qrm.createSvgTag({cellSize:4,margin:8,scalable:true});$('qr').href=link;$('pick').href=link;
+$('code').onclick=function(){$('qr').hidden=!$('qr').hidden};
+if(window.innerWidth<701)$('code').hidden=true;
+function song(m){$('sp').hidden=!m;if(!m)return;$('spt').textContent=String(m.t).slice(0,120);$('spa').textContent=[m.a,m.l].filter(Boolean).map(function(x){return String(x).slice(0,120)}).join(' · ')}
+try{var old=JSON.parse(store('noel-chanson')||'null');if(old&&old.t&&Date.now()-old.at<9e5)song(old)}catch(e){}
+var tv=Liaison(room,function(m){
+ if(m.k==='hi'){$('qr').hidden=true;tv.send({k:'ok'})}
+ if(m.k==='song'&&m.t){song(m);m.at=Date.now();store('noel-chanson',JSON.stringify(m));$('qr').hidden=true;tv.send({k:'ok'})}
+ if(m.k==='clear'){song(null);store('noel-chanson','');tv.send({k:'ok'})}
+});
 // full screen and staying awake
 var de=document.documentElement,fs=de.requestFullscreen||de.webkitRequestFullscreen;
 if(!fs||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('full').style.display='none';
@@ -101,7 +129,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)awak
 var idle;function wake(){$('nav').className='';clearTimeout(idle);idle=setTimeout(function(){$('nav').className='idle'},6000)}
 ['mousemove','touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,wake)});wake();
 document.addEventListener('keydown',function(e){var c=e.keyCode;if(c===70){toggle();return}if(c<37||c>40)return;
- var b=[].filter.call(document.querySelectorAll('button,.btn'),function(x){return x.offsetWidth}),p=b.indexOf(document.activeElement);
+ var b=[].filter.call(document.querySelectorAll('button,.btn,#qr'),function(x){return x.offsetWidth}),p=b.indexOf(document.activeElement);
  b[p<0?0:(p+(c>38?1:b.length-1))%b.length].focus();e.preventDefault()});
 // snow and fireworks
 var cv=$('snow'),g=cv.getContext('2d'),W,H,fl=[],sp=[],still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,last=0,boom=0;
